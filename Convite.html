@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convite - Sofia & Saidi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Great+Vibes&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:#f0ece4; font-family:'Cormorant Garamond',serif;
+  min-height:100vh; display:flex; flex-direction:column;
+  align-items:center; padding:30px 16px; gap:24px;
+}
+.panel {
+  width:100%; max-width:500px; background:#fff;
+  border:1px solid #d9cfc2; border-radius:4px;
+  padding:28px 32px; box-shadow:0 2px 20px rgba(0,0,0,0.06);
+}
+.panel h2 {
+  font-family:'Montserrat',sans-serif; font-size:10px;
+  font-weight:500; letter-spacing:4px; text-transform:uppercase;
+  color:#8a7560; margin-bottom:20px; text-align:center;
+}
+.field { margin-bottom:14px; }
+.field label {
+  display:block; font-family:'Montserrat',sans-serif; font-size:8.5px;
+  font-weight:400; letter-spacing:2.5px; text-transform:uppercase;
+  color:#9a8c7a; margin-bottom:6px;
+}
+.field input, .field select {
+  width:100%; padding:10px 14px; border:1px solid #d9cfc2;
+  border-radius:2px; font-family:'Cormorant Garamond',serif;
+  font-size:16px; color:#3a3028; background:#faf8f5;
+  outline:none; transition:border-color 0.2s;
+}
+.field input:focus, .field select:focus { border-color:#8a7560; }
+.btn-row { display:flex; gap:10px; margin-top:18px; }
+.btn {
+  flex:1; padding:12px; border:none; border-radius:2px;
+  font-family:'Montserrat',sans-serif; font-size:8.5px;
+  font-weight:500; letter-spacing:2.5px; text-transform:uppercase;
+  cursor:pointer; transition:all 0.2s;
+}
+.btn-update { background:#fff; color:#8a7560; border:1px solid #8a7560; }
+.btn-update:hover { background:#f5f0e8; }
+.btn-save { background:#3a3028; color:#e8dfc8; }
+.btn-save:hover { background:#2a2018; }
+.btn-save:disabled { background:#9a8c7a; cursor:wait; }
+.status {
+  text-align:center; font-family:'Montserrat',sans-serif;
+  font-size:9px; letter-spacing:2px; color:#8a7560;
+  margin-top:10px; min-height:16px;
+}
+.invite-wrap { width:100%; max-width:500px; display:flex; justify-content:center; }
+#invite {
+  width:100%; max-width:500px; aspect-ratio:148/210;
+  background:#fdfaf5; position:relative; display:flex;
+  flex-direction:column; align-items:center;
+  padding:7% 8%; text-align:center;
+  box-shadow:0 4px 40px rgba(0,0,0,0.1);
+}
+.b-out { position:absolute; inset:4%; border:1px solid rgba(138,117,96,0.3); pointer-events:none; }
+.b-out::before, .b-out::after, .c-tr, .c-bl {
+  content:''; position:absolute; width:18px; height:18px;
+  border-color:#8a7560; border-style:solid;
+}
+.b-out::before { top:-2px; left:-2px; border-width:1.5px 0 0 1.5px; }
+.b-out::after  { bottom:-2px; right:-2px; border-width:0 1.5px 1.5px 0; }
+.c-tr { top:-2px; right:-2px; border-width:1.5px 1.5px 0 0; }
+.c-bl { bottom:-2px; left:-2px; border-width:0 0 1.5px 1.5px; }
+.top-line { width:100%; border-top:0.5px solid rgba(138,117,96,0.2); margin-bottom:3%; margin-top:1%; }
+.lbl { font-family:'Montserrat',sans-serif; font-size:clamp(6px,1.4vw,9px); font-weight:300; letter-spacing:4px; text-transform:uppercase; color:#8a7560; margin-bottom:2%; }
+.names { font-family:'Great Vibes',cursive; font-size:clamp(28px,8vw,52px); color:#3a3028; line-height:1.0; }
+.amp { font-family:'Great Vibes',cursive; font-size:clamp(16px,4vw,26px); color:#8a7560; display:block; margin:-1% 0; }
+.divider { display:flex; align-items:center; gap:6px; width:100%; margin:2.5% 0; }
+.dline { flex:1; height:0.5px; background:linear-gradient(to right,transparent,#8a7560,transparent); }
+.dsym { font-size:clamp(7px,1.5vw,10px); letter-spacing:4px; color:#8a7560; opacity:0.7; }
+.verse { font-style:italic; font-size:clamp(8px,1.8vw,11px); color:#5a4e42; line-height:1.7; font-weight:300; max-width:90%; margin-bottom:2px; }
+.verse-ref { font-family:'Montserrat',sans-serif; font-size:clamp(6px,1.2vw,8px); font-weight:300; letter-spacing:2px; color:#8a7560; text-transform:uppercase; }
+.guest-lbl { font-family:'Montserrat',sans-serif; font-size:clamp(6px,1.2vw,8px); font-weight:300; letter-spacing:4px; text-transform:uppercase; color:#8a7560; margin-bottom:1%; }
+#guestDisplay { font-family:'Great Vibes',cursive; font-size:clamp(18px,5vw,34px); color:#3a3028; line-height:1.2; margin-bottom:2%; }
+.body-txt { font-size:clamp(8px,1.8vw,11px); color:#4a4038; line-height:1.8; font-weight:300; max-width:92%; }
+.details { width:100%; border-top:0.5px solid rgba(138,117,96,0.25); border-bottom:0.5px solid rgba(138,117,96,0.25); padding:3% 0; margin:2.5% 0; display:flex; flex-direction:column; gap:2%; }
+.drow { display:flex; align-items:baseline; justify-content:center; gap:8px; }
+.dkey { font-family:'Montserrat',sans-serif; font-size:clamp(5.5px,1.1vw,7.5px); font-weight:400; letter-spacing:2px; text-transform:uppercase; color:#8a7560; white-space:nowrap; }
+.dval { font-size:clamp(8.5px,1.9vw,12px); color:#3a3028; font-weight:400; }
+.closing { font-size:clamp(7.5px,1.7vw,10.5px); font-style:italic; color:#5a4e42; line-height:1.8; font-weight:300; max-width:88%; }
+.footer { margin-top:auto; padding-top:4%; font-family:'Montserrat',sans-serif; font-size:clamp(5px,1vw,7px); letter-spacing:5px; color:rgba(138,117,96,0.4); text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>✦ Gerar Convite ✦</h2>
+  <div class="field">
+    <label>Tratamento</label>
+    <select id="tratamento">
+      <option value="Reverendíssimo Pároco">Reverendíssimo Pároco</option>
+      <option value="Reverendíssimo">Reverendíssimo</option>
+      <option value="Excelentíssimo Senhor">Excelentíssimo Senhor</option>
+      <option value="Excelentíssima Senhora">Excelentíssima Senhora</option>
+      <option value="Estimado Casal">Estimado Casal</option>
+      <option value="Prezado Casal">Prezado Casal</option>
+      <option value="Querido Casal">Querido Casal</option>
+      <option value="Caro Casal">Caro Casal</option>
+      <option value="Estimado(a)">Estimado(a)</option>
+      <option value="Caro(a)">Caro(a)</option>
+      <option value="">— Sem tratamento —</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Nome do Convidado</label>
+    <input type="text" id="guestInput" placeholder="Ex: António Silva" />
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-update" onclick="updateGuest()">↺ Atualizar</button>
+    <button class="btn btn-save" id="btnSave" onclick="generatePDF()">⬇ Salvar PDF</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="invite-wrap">
+  <div id="invite">
+    <div class="b-out"><div class="c-tr"></div><div class="c-bl"></div></div>
+    <div class="top-line"></div>
+    <div class="lbl">✦ Convite de Casamento ✦</div>
+    <div class="names">Sofia</div>
+    <span class="amp">&</span>
+    <div class="names">Saidi</div>
+    <div class="divider"><div class="dline"></div><div class="dsym">✦ ✝ ✦</div><div class="dline"></div></div>
+    <p class="verse">"Mas em todas estas coisas somos mais do que vencedores,<br>por meio daquele que nos amou."</p>
+    <div class="verse-ref">— Romanos 8:37</div>
+    <div class="divider"><div class="dline"></div><div class="dsym">✦</div><div class="dline"></div></div>
+    <div class="guest-lbl">Para</div>
+    <div id="guestDisplay">Reverendíssimo Pároco</div>
+    <p class="body-txt">É com imensa alegria e profunda gratidão a Deus que vos convidamos para partilhar conosco a celebração do nosso matrimônio.<br><br>Após recebermos a bênção de Deus no altar, gostaríamos muito de contar com a vossa honrosa presença no nosso jantar de casamento.</p>
+    <div class="details">
+      <div class="drow"><span class="dkey">Data</span><span class="dval">Sábado, 12 de Junho de 2026</span></div>
+      <div class="drow"><span class="dkey">Horário</span><span class="dval">21:00 horas</span></div>
+      <div class="drow"><span class="dkey">Local</span><span class="dval">Autódromo de Luanda</span></div>
+      <div class="drow"><span class="dkey">Endereço</span><span class="dval">Rua das Aves, Casa nº 02</span></div>
+    </div>
+    <p class="closing">A vossa presença e bênção serão uma grande honra<br>para o início da nossa nova vida familiar.</p>
+    <div class="footer">✦ com amor ✦</div>
+  </div>
+</div>
+
+<script>
+function updateGuest() {
+  const t = document.getElementById('tratamento').value;
+  const n = document.getElementById('guestInput').value.trim();
+  const d = document.getElementById('guestDisplay');
+  if (t && n) d.textContent = t + ' ' + n;
+  else if (n) d.textContent = n;
+  else if (t) d.textContent = t;
+  else d.textContent = '—';
+}
+document.getElementById('guestInput').addEventListener('input', updateGuest);
+document.getElementById('tratamento').addEventListener('change', updateGuest);
+
+async function generatePDF() {
+  updateGuest();
+  const btn = document.getElementById('btnSave');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  btn.textContent = '⏳ A gerar...';
+  status.textContent = 'Por favor aguarde...';
+  try {
+    const { jsPDF } = window.jspdf;
+    const W = 148, H = 210;
+    const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a5' });
+    const cream=[253,250,245], dark=[58,48,40], gold=[138,117,96], goldL=[180,158,130], midTxt=[90,78,66], lightTxt=[74,64,56];
+    pdf.setFillColor(...cream); pdf.rect(0,0,W,H,'F');
+    pdf.setDrawColor(...gold); pdf.setLineWidth(0.3); pdf.rect(6,6,W-12,H-12);
+    const cs=8; pdf.setLineWidth(0.5);
+    pdf.line(6,6,6+cs,6); pdf.line(6,6,6,6+cs);
+    pdf.line(W-6,6,W-6-cs,6); pdf.line(W-6,6,W-6,6+cs);
+    pdf.line(6,H-6,6+cs,H-6); pdf.line(6,H-6,6,H-6-cs);
+    pdf.line(W-6,H-6,W-6-cs,H-6); pdf.line(W-6,H-6,W-6,H-6-cs);
+    pdf.setLineWidth(0.2); pdf.setDrawColor(...goldL); pdf.line(12,20,W-12,20);
+    let y=24;
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(...gold); pdf.setCharSpace(2);
+    pdf.text('CONVITE DE CASAMENTO',W/2,y,{align:'center'}); pdf.setCharSpace(0); y+=7;
+    pdf.setFont('times','italic'); pdf.setFontSize(30); pdf.setTextColor(...dark);
+    pdf.text('Sofia',W/2,y,{align:'center'}); y+=6;
+    pdf.setFontSize(16); pdf.setTextColor(...gold); pdf.text('&',W/2,y,{align:'center'}); y+=5;
+    pdf.setFontSize(30); pdf.setTextColor(...dark); pdf.text('Saidi',W/2,y,{align:'center'}); y+=9;
+    drawDiv(pdf,y,W,gold,'+ + +'); y+=7;
+    pdf.setFont('times','italic'); pdf.setFontSize(8); pdf.setTextColor(...midTxt);
+    pdf.text('"Mas em todas estas coisas somos mais do que',W/2,y,{align:'center'}); y+=5;
+    pdf.text('vencedores, por meio daquele que nos amou."',W/2,y,{align:'center'}); y+=5;
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(...gold); pdf.setCharSpace(1.5);
+    pdf.text('- ROMANOS 8:37 -',W/2,y,{align:'center'}); pdf.setCharSpace(0); y+=7;
+    drawDiv(pdf,y,W,gold,'+'); y+=7;
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(...gold); pdf.setCharSpace(2);
+    pdf.text('PARA',W/2,y,{align:'center'}); pdf.setCharSpace(0); y+=5;
+    const gName = document.getElementById('guestDisplay').textContent.trim();
+    pdf.setFont('times','italic'); pdf.setFontSize(18); pdf.setTextColor(...dark);
+    pdf.text(gName,W/2,y,{align:'center'}); y+=9;
+    pdf.setFont('times','normal'); pdf.setFontSize(8.5); pdf.setTextColor(...lightTxt);
+    const l1=pdf.splitTextToSize('É com imensa alegria e profunda gratidão a Deus que vos convidamos para partilhar conosco a celebração do nosso matrimônio.',W-28);
+    pdf.text(l1,W/2,y,{align:'center'}); y+=l1.length*5+3;
+    const l2=pdf.splitTextToSize('Após recebermos a bênção de Deus no altar, gostaríamos muito de contar com a vossa honrosa presença no nosso jantar de casamento.',W-28);
+    pdf.text(l2,W/2,y,{align:'center'}); y+=l2.length*5+6;
+    pdf.setDrawColor(...goldL); pdf.setLineWidth(0.2); pdf.line(14,y,W-14,y); y+=5;
+    const det=[['DATA','Sábado, 12 de Junho de 2026'],['HORÁRIO','21:00 horas'],['LOCAL','Autódromo de Luanda'],['ENDEREÇO','Rua das Aves, Casa nº 02']];
+    for(const [k,v] of det){
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(...gold); pdf.setCharSpace(1.5);
+      pdf.text(k+'  ',W/2-2,y,{align:'right'}); pdf.setCharSpace(0);
+      pdf.setFont('times','normal'); pdf.setFontSize(9.5); pdf.setTextColor(...dark);
+      pdf.text(v,W/2+2,y,{align:'left'}); y+=6;
+    }
+    pdf.setDrawColor(...goldL); pdf.setLineWidth(0.2); pdf.line(14,y,W-14,y); y+=7;
+    pdf.setFont('times','italic'); pdf.setFontSize(8.5); pdf.setTextColor(...midTxt);
+    const cl=pdf.splitTextToSize('A vossa presença e bênção serão uma grande honra para o início da nossa nova vida familiar.',W-32);
+    pdf.text(cl,W/2,y,{align:'center'}); y+=cl.length*5+4;
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(...gold); pdf.setCharSpace(3);
+    pdf.text('+ COM AMOR +',W/2,H-12,{align:'center'}); pdf.setCharSpace(0);
+    const fname=`Convite_Sofia_Saidi_${gName.replace(/[^\w\s]/gi,'').replace(/\s+/g,'_')}.pdf`;
+    pdf.save(fname);
+    status.textContent='✦ PDF guardado com sucesso! ✦';
+    setTimeout(()=>status.textContent='',3000);
+  } catch(e) {
+    status.textContent='Erro: '+e.message;
+  }
+  btn.disabled=false; btn.textContent='⬇ Salvar PDF';
+}
+function drawDiv(pdf,y,W,gold,sym){
+  pdf.setDrawColor(...gold); pdf.setLineWidth(0.2);
+  pdf.line(14,y,W/2-8,y); pdf.line(W/2+8,y,W-14,y);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(7); pdf.setTextColor(...gold);
+  pdf.text(sym,W/2,y+1,{align:'center'});
+}
+</script>
+</body>
+</html>
